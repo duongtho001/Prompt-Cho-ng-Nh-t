@@ -1,3 +1,4 @@
+
 import React from 'react';
 import type { TranslationKeys } from '../translations';
 import CheckCircleIcon from './icons/CheckCircleIcon';
@@ -19,7 +20,8 @@ const Loader: React.FC<LoaderProps> = ({ t, progress, isComplete, statusMessage 
     );
   }
 
-  if (progress && progress.total > 0) {
+  // Use progress bar only if progress.total is explicitly set and > 0
+  if (progress && progress.total > 0 && progress.current > 0) {
     const percentage = Math.round((progress.current / progress.total) * 100);
     return (
       <div className="w-full max-w-md mx-auto space-y-3">
@@ -52,11 +54,13 @@ const Loader: React.FC<LoaderProps> = ({ t, progress, isComplete, statusMessage 
     );
   }
   
-  // Fallback to original spinner for non-progress tasks
+  // Fallback to spinner, but now with status message support
   return (
     <div className="flex flex-col items-center justify-center space-y-4">
       <div className="w-16 h-16 border-4 border-dashed rounded-full animate-spin border-[#5BEAFF]"></div>
-      <p className="text-[#5BEAFF] text-lg font-medium">{t.loaderText}</p>
+      <p className="text-[#5BEAFF] text-lg font-medium text-center">
+        {statusMessage || t.loaderText}
+      </p>
     </div>
   );
 };

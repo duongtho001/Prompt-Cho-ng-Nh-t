@@ -1,4 +1,5 @@
 
+
 import { GoogleGenAI, Modality, GenerateContentResponse, Type } from "@google/genai";
 import type { VideoConfig, Scene, ScenePrompt, CharacterVariation, CharacterReference } from '../types';
 import { Language, translations } from "../translations";

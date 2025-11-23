@@ -373,7 +373,9 @@ const App: React.FC = () => {
     setIsLoading(true);
     setError(null);
     setScenes([]); 
-    setGenerationStatusMessage(t.generationStatusPreparing);
+    
+    const totalScenes = Math.max(1, Math.ceil(videoConfig.duration / SCENE_DURATION_SECONDS));
+    setGenerationStatusMessage(t.generationStatusPreparing(totalScenes));
 
     try {
         // Step 1: Send the full story block to the AI to analyze and split
@@ -414,6 +416,7 @@ const App: React.FC = () => {
         handleError(err, handlePrimaryAction);
     } finally {
         setIsLoading(false);
+        setGenerationStatusMessage('');
     }
   };
 

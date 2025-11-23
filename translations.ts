@@ -1,4 +1,5 @@
 
+
 import type { VideoConfig } from './types';
 import { DIALOGUE_LANGUAGES } from './constants';
 
@@ -8,7 +9,7 @@ const en = {
     // ... (previous translations)
     // App.tsx
     untitledProject: "Untitled Video Project",
-    generationStatusPreparing: "Director is analyzing script & Creating shots...",
+    generationStatusPreparing: (totalScenes: number) => `Director is analyzing script to create ${totalScenes} scenes...`,
     generationStatusRequesting: (batch: number) => `Requesting scene batch #${batch}...`,
     generationIncompleteError: (current: number, total: number) => `Generation incomplete. Only ${current} out of ${total} scenes were generated. You can try to resume.`,
     errorGeneratingImage: "An error occurred while generating the image.",
@@ -62,7 +63,7 @@ const en = {
     generatedScriptLabel: "Generated Script",
     videoSettingsLabel: "Video Configuration",
     durationLabel: "Target Duration",
-    durationPlaceholder: "e.g., 45",
+    durationPlaceholder: "e.g., 30",
     durationFeedback: (scenes: number, totalSeconds: number) => `~${scenes} scenes (Total: ${totalSeconds}s).`,
     videoFormatLabel: "Content Type",
     aspectRatioLabel: "Aspect Ratio",
@@ -311,7 +312,7 @@ You MUST structure the story following this 5-act logical flow:
 1. **Follow the 5-Act Structure:** Weave the narrative through the Opening, Conflict, Turning Point, Climax, and Resolution.
 2. **Use Assets:** Naturally integrate the character/prop IDs using \`(short_id)\` syntax within the narrative.
 3. **Focus on Story:** Do NOT write camera directions or technical details. Only write the story events, actions, and dialogue.
-4. **Dialogue:** If dialogue is enabled, write it in the requested language.
+4. **Dialogue Generation (CRITICAL):** If dialogue is enabled, all spoken lines or narration MUST be written exclusively in the requested language. Do NOT mix languages or default to English if another language is requested.
 
 **Available Assets:**
 ${availableCharacters}
@@ -342,6 +343,8 @@ The final video must feel like a seamless, continuous experience.
 1.  **STATE TRACKING:** The state of characters (clothing, injuries, items held) and the environment (weather, time of day, damage) MUST persist from one scene to the next unless explicitly changed by an action.
 2.  **SEAMLESS TRANSITIONS / "ONE-SHOT" RULE:** The visual at the **END (6-8s)** of Scene N must perfectly match the visual at the **START (0-2s)** of Scene N+1. This creates a single, unbroken "one-shot" feel. Use camera moves (e.g., "camera pans right to reveal...", "camera follows character through a door...") to link scenes.
 3.  **LOGICAL FLOW:** The action in one scene must be the direct cause or logical follow-up to the previous one.
+4.  **Dialogue Extraction:** When extracting dialogue, ensure it matches the script's language. If the script provides dialogue in the requested language, extract it as is. If the script fails to provide dialogue when it should, you may generate a short, relevant line in the correct language.
+
 
 **STRICT OUTPUT FORMULA (Single continuous paragraph per prompt):**
 "(id1,id2...) [CONCEPT], captured with [CAM], showing [TIMELINE: 0-2s: (Connects from prev scene) -> 2-6s: (Main Event) -> 6-8s: (Leads to next scene)], featuring [CHAR DNA], set in [SET], mood [MOOD], with [FX], color graded in [CLR], edited as [EDIT], rendered in [RNDR + ${style}], duration 8 seconds, focus on [FOCAL]."
@@ -392,7 +395,7 @@ const vi: TranslationKeys = {
     // ... (previous translations)
     // App.tsx
     untitledProject: "Dự án Video Mới",
-    generationStatusPreparing: "Đạo diễn đang phân cảnh & Tạo góc máy...",
+    generationStatusPreparing: (totalScenes: number) => `Đạo diễn đang phân tích kịch bản để tạo ${totalScenes} cảnh...`,
     generationStatusRequesting: (batch: number) => `Đang xử lý lô #${batch}...`,
     generationIncompleteError: (current: number, total: number) => `Chưa hoàn tất. Mới tạo được ${current}/${total} cảnh.`,
     errorGeneratingImage: "Lỗi khi tạo ảnh.",
@@ -446,7 +449,7 @@ const vi: TranslationKeys = {
     generatedScriptLabel: "Kịch bản đã tạo",
     videoSettingsLabel: "Cấu hình Video",
     durationLabel: "Thời lượng Mục tiêu",
-    durationPlaceholder: "VD: 45",
+    durationPlaceholder: "VD: 30",
     durationFeedback: (scenes: number, totalSeconds: number) => `~${scenes} cảnh (Tổng: ${totalSeconds} giây).`,
     videoFormatLabel: "Loại nội dung",
     aspectRatioLabel: "Tỉ lệ khung hình",
