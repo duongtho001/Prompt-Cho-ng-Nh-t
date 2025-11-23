@@ -61,7 +61,7 @@ const en = {
     storyIdeaPlaceholder: "Write your full story or script here. Don't worry about formatting.\nThe AI will automatically analyze it and break it down into scene prompts for you.",
     generatedScriptLabel: "Generated Script",
     videoSettingsLabel: "Video Configuration",
-    durationLabel: "Target Duration (seconds)",
+    durationLabel: "Target Duration",
     durationPlaceholder: "e.g., 45",
     durationFeedback: (scenes: number, totalSeconds: number) => `~${scenes} scenes (Total: ${totalSeconds}s).`,
     videoFormatLabel: "Content Type",
@@ -278,13 +278,21 @@ Refine the user's idea into a viral format.
 **Language:** ${languageName}
 **Format:** Hook, Content, Twist. Max 60 words.`,
 
-    systemInstruction_generateStoryFromCharacters: (availableCharacters: string, totalScenes: number, duration: number, topic: string, style: string) => `You are a **Professional Screenwriter** (Nhà biên kịch).
+    systemInstruction_generateStoryFromCharacters: (availableCharacters: string, totalScenes: number, duration: number, topic: string, style: string) => {
+        const isLongFormat = duration > 300; // More than 5 minutes
+        const scriptFormatInstruction = isLongFormat
+          ? `**SCRIPT FORMAT:** This is a long-form video (${Math.round(duration / 60)} minutes). Write a **detailed story treatment/summary**, not a scene-by-scene script. Focus on the main plot points, character arcs, and key events for each of the 5 acts. The "Director" AI will expand this summary into ${totalScenes} scenes later.`
+          : `**SCRIPT FORMAT:** This is a short video. Write a **concise, scene-oriented script**. Each major action or paragraph should roughly correspond to an 8-second scene.`;
+          
+        return `You are a **Professional Screenwriter** (Nhà biên kịch).
 Your goal is to write a **COMPLETE, COHESIVE, and LOGICAL SCREENPLAY**.
 
 **CONTEXT:**
 - **Topic:** "${topic}"
 - **Target Duration:** ${duration}s.
 - **Genre/Style:** ${style}.
+
+${scriptFormatInstruction}
 
 **CLASSIC NARRATIVE STRUCTURE (MANDATORY):**
 You MUST structure the story following this 5-act logical flow:
@@ -309,10 +317,17 @@ You MUST structure the story following this 5-act logical flow:
 ${availableCharacters}
 
 **Output:**
-A full text story/script in a clear narrative format.`,
+A full text story/script in a clear narrative format.`;
+    },
 
-    systemInstruction_enrichVeoPrompts: (style: string, aspectRatio: string, totalScenes: number, availableCharacters: string) => `You are a **Visionary Director & Veo 3 Prompt Engineer**.
-Your task is to visualize a script into exactly ${totalScenes} cinematic scenes.
+    systemInstruction_enrichVeoPrompts: (style: string, aspectRatio: string, totalScenes: number, availableCharacters: string) => {
+        const isLongFormat = totalScenes > 37; // Approx > 5 minutes (8s/scene)
+        const directorTaskInstruction = isLongFormat
+          ? `Your task is to act as a Director and expand the provided **story treatment/summary** into exactly ${totalScenes} distinct, logical, and cinematic scenes.`
+          : `Your task is to visualize a script into exactly ${totalScenes} cinematic scenes.`;
+
+        return `You are a **Visionary Director & Veo 3 Prompt Engineer**.
+${directorTaskInstruction}
 
 **CONTEXT:**
 - **Style:** ${style}
@@ -337,7 +352,8 @@ The final video must feel like a seamless, continuous experience.
 - (id1,id2): Active IDs.
 
 **Output:**
-JSON Array of ${totalScenes} scene objects.`,
+JSON Array of ${totalScenes} scene objects.`;
+    },
 
     systemInstruction_generateScript: (config: VideoConfig, characterDescriptions: string) => {
         const totalScenes = Math.ceil(config.duration / 8); 
@@ -429,7 +445,7 @@ const vi: TranslationKeys = {
     storyIdeaPlaceholder: "Nhập toàn bộ câu chuyện hoặc kịch bản của bạn tại đây (văn xuôi).\nAI sẽ tự động phân tích, chia thành các cảnh 8 giây và tạo prompt cho Veo 3.",
     generatedScriptLabel: "Kịch bản đã tạo",
     videoSettingsLabel: "Cấu hình Video",
-    durationLabel: "Thời lượng (giây)",
+    durationLabel: "Thời lượng Mục tiêu",
     durationPlaceholder: "VD: 45",
     durationFeedback: (scenes: number, totalSeconds: number) => `~${scenes} cảnh (Tổng: ${totalSeconds} giây).`,
     videoFormatLabel: "Loại nội dung",

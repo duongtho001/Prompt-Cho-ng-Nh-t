@@ -327,7 +327,7 @@ export const InputPanel: React.FC<InputPanelProps> = ({
                         const seconds = isLongForm ? val * 60 : val;
                         handleConfigChange('duration', isNaN(seconds) ? 0 : seconds);
                     }}
-                    placeholder={isLongForm ? "e.g., 5" : t.durationPlaceholder}
+                    placeholder={isLongForm ? "e.g., 30" : t.durationPlaceholder}
                     className="w-24 bg-[#0D0D0F] text-gray-300 p-1.5 rounded-md border border-gray-700 focus:ring-1 focus:ring-[#5BEAFF] transition text-sm text-center"
                     title={t.durationLabel}
                     step={isLongForm ? "0.5" : "1"}
